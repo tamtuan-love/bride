@@ -34,8 +34,14 @@ async function checkForm(endpoint, values, fail = false) {
 
 function checkReceiver() {
   const rows = [];
+  const formats = [];
   let releases = 0;
-  const sheet = { getLastRow: () => rows.length, appendRow: (row) => rows.push(row), setFrozenRows() {} };
+  const sheet = {
+    getLastRow: () => rows.length,
+    appendRow: (row) => rows.push(row),
+    setFrozenRows() {},
+    getRange: (range) => ({ setNumberFormat: (format) => formats.push([range, format]) })
+  };
   const context = {
     SpreadsheetApp: { openById: () => ({ getSheetByName: () => sheet }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() { releases += 1; } }) },
@@ -47,6 +53,7 @@ function checkReceiver() {
   assert.equal(send({ name: '=2+2', attendance: 'no', guests: 0 }).ok, true);
   assert.deepEqual(Array.from(rows[1]).slice(1), ['Khách', 'Có', 2]);
   assert.deepEqual(Array.from(rows[2]).slice(1), ["'=2+2", 'Không', 0]);
+  assert.deepEqual(formats, [['D:D', '0'], ['D:D', '0']]);
   assert.equal(send({ name: 'Khách', attendance: 'no', guests: 2 }).ok, false);
   assert.equal(rows.length, 3);
   assert.equal(releases, 2);
@@ -74,7 +81,7 @@ function checkReceiver() {
   assert.equal(result.requests.length, 0);
   assert.equal(result.status.textContent, 'Bạn cho chúng mình xin tên nhé!');
   result = await checkForm('https://example.test/exec', { name: 'An', guests: '1' });
-  assert.equal(result.status.textContent, 'Bạn chọn giúp chúng mình có thể tham dự không nhé!');
+  assert.equal(result.status.textContent, 'Bạn chọn giúp chúng mình có thể tham dự không nha!');
   assert.equal(result.requests.length, 0);
   checkReceiver();
   console.log('PASS: xác nhận tham dự, lỗi kết nối và ghi Google Sheet.');

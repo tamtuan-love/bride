@@ -22,6 +22,7 @@ function doPost(event) {
         sheet.appendRow(['Thời gian gửi', 'Họ và tên', 'Tham dự', 'Số lượng']);
         sheet.setFrozenRows(1);
       }
+      sheet.getRange('D:D').setNumberFormat('0');
       const safeName = /^[=+\-@]/.test(name) ? "'" + name : name;
       sheet.appendRow([new Date(), safeName, attendance === 'yes' ? 'Có' : 'Không', guests]);
     } finally {
