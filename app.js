@@ -323,6 +323,10 @@ function startCoverAndAutoScroll() {
   else window.setTimeout(finishOpening, 1900);
 }
 document.querySelector('#openInvitation').addEventListener('click', openRsvp);
+document.querySelector('#openWeddingGiftHero').addEventListener('click', () => {
+  setAutoScroll(false);
+  document.querySelector('#giftTitle').scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'center' });
+});
 document.querySelector('#startInvitation').addEventListener('click', startCoverAndAutoScroll);
 
 let heroFadeFrame = 0;
